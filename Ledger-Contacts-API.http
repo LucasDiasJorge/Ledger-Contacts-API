@@ -1,11 +1,11 @@
-@Smart_Contract_HostAddress = http://localhost:5258
+@LedgerContactsApi_HostAddress = http://localhost:5258
 
 ### =====================
 ### SAÚDE
 ### =====================
 
 ### Verificar disponibilidade do servidor gRPC conectado
-GET {{Smart_Contract_HostAddress}}/api/grpc/health
+GET {{LedgerContactsApi_HostAddress}}/api/grpc/health
 Accept: application/json
 
 ### =====================
@@ -13,7 +13,7 @@ Accept: application/json
 ### =====================
 
 ### Criar um novo grafo remoto
-POST {{Smart_Contract_HostAddress}}/api/graphs
+POST {{LedgerContactsApi_HostAddress}}/api/graphs
 Content-Type: application/json
 
 {
@@ -23,19 +23,19 @@ Content-Type: application/json
 }
 
 ### Listar todos os grafos
-GET {{Smart_Contract_HostAddress}}/api/graphs
+GET {{LedgerContactsApi_HostAddress}}/api/graphs
 Accept: application/json
 
 ### Obter detalhes de um grafo
-GET {{Smart_Contract_HostAddress}}/api/graphs/contacts-main
+GET {{LedgerContactsApi_HostAddress}}/api/graphs/contacts-main
 Accept: application/json
 
 ### Verificar integridade de um grafo
-GET {{Smart_Contract_HostAddress}}/api/graphs/contacts-main/verify
+GET {{LedgerContactsApi_HostAddress}}/api/graphs/contacts-main/verify
 Accept: application/json
 
 ### Validar todos os grafos
-GET {{Smart_Contract_HostAddress}}/api/graphs/validate/all
+GET {{LedgerContactsApi_HostAddress}}/api/graphs/validate/all
 Accept: application/json
 
 ### =====================
@@ -43,7 +43,7 @@ Accept: application/json
 ### =====================
 
 ### Adicionar um contato (bloco) ao grafo remoto
-POST {{Smart_Contract_HostAddress}}/api/graphs/contacts-main/blocks
+POST {{LedgerContactsApi_HostAddress}}/api/graphs/contacts-main/blocks
 Content-Type: application/json
 
 {
@@ -56,7 +56,7 @@ Content-Type: application/json
 }
 
 ### Adicionar outro contato
-POST {{Smart_Contract_HostAddress}}/api/graphs/contacts-main/blocks
+POST {{LedgerContactsApi_HostAddress}}/api/graphs/contacts-main/blocks
 Content-Type: application/json
 
 {
@@ -69,23 +69,23 @@ Content-Type: application/json
 }
 
 ### Obter o último bloco
-GET {{Smart_Contract_HostAddress}}/api/graphs/contacts-main/blocks/latest
+GET {{LedgerContactsApi_HostAddress}}/api/graphs/contacts-main/blocks/latest
 Accept: application/json
 
 ### Obter blocos por range (altura 0 a 5)
-GET {{Smart_Contract_HostAddress}}/api/graphs/contacts-main/blocks/range?startHeight=0&endHeight=5
+GET {{LedgerContactsApi_HostAddress}}/api/graphs/contacts-main/blocks/range?startHeight=0&endHeight=5
 Accept: application/json
 
 ### Obter um bloco específico
-GET {{Smart_Contract_HostAddress}}/api/graphs/contacts-main/blocks/{hash}
+GET {{LedgerContactsApi_HostAddress}}/api/graphs/contacts-main/blocks/{hash}
 Accept: application/json
 
 ### Listar todos os contatos registrados
-GET {{Smart_Contract_HostAddress}}/api/graphs/contacts-main/contacts
+GET {{LedgerContactsApi_HostAddress}}/api/graphs/contacts-main/contacts
 Accept: application/json
 
 ### Obter um contato específico a partir do hash do bloco
-GET {{Smart_Contract_HostAddress}}/api/graphs/contacts-main/contacts/{hash}
+GET {{LedgerContactsApi_HostAddress}}/api/graphs/contacts-main/contacts/{hash}
 Accept: application/json
 
 ###

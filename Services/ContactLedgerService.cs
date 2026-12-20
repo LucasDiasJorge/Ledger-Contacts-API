@@ -1,17 +1,17 @@
 using System.Text.Json;
-using Smart_Contract.Models;
+using LedgerContactsApi.Models;
 
-namespace Smart_Contract.Services;
+namespace LedgerContactsApi.Services;
 
 /// <summary>
-/// Serviço que abstrai o backend gRPC de blockchain de contatos
+/// Serviço que abstrai o backend gRPC do ledger de contatos
 /// </summary>
-public class BlockchainService
+public class ContactLedgerService
 {
-    private readonly ILogger<BlockchainService> _logger;
-    private readonly BlockchainGrpcClient _grpcClient;
+    private readonly ILogger<ContactLedgerService> _logger;
+    private readonly LedgerGrpcClient _grpcClient;
 
-    public BlockchainService(ILogger<BlockchainService> logger, BlockchainGrpcClient grpcClient)
+    public ContactLedgerService(ILogger<ContactLedgerService> logger, LedgerGrpcClient grpcClient)
     {
         _logger = logger;
         _grpcClient = grpcClient;
@@ -26,8 +26,8 @@ public class BlockchainService
 
         try
         {
-            Blockchain.GraphType grpcType = MapToGrpcGraphType(request.GraphType);
-            Blockchain.CreateGraphResponse response = await _grpcClient.CreateGraphAsync(
+            Ledger.GraphType grpcType = MapToGrpcGraphType(request.GraphType);
+            Ledger.CreateGraphResponse response = await _grpcClient.CreateGraphAsync(
                 request.GraphId,
                 grpcType,
                 request.Description);
@@ -68,7 +68,7 @@ public class BlockchainService
             request.Contact.CreatedAt = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
 
             string contactData = JsonSerializer.Serialize(request.Contact);
-            Blockchain.AddBlockResponse response = await _grpcClient.AddBlockAsync(
+            Ledger.AddBlockResponse response = await _grpcClient.AddBlockAsync(
                 request.GraphId,
                 contactData,
                 request.CrossReferences);
@@ -96,7 +96,7 @@ public class BlockchainService
 
         try
         {
-            Blockchain.GetBlockResponse response = await _grpcClient.GetBlockAsync(graphId, hash);
+            Ledger.GetBlockResponse response = await _grpcClient.GetBlockAsync(graphId, hash);
             return new ApiResponse<Block>
             {
                 Success = response.Success,
@@ -120,7 +120,7 @@ public class BlockchainService
 
         try
         {
-            Blockchain.GetBlockResponse response = await _grpcClient.GetLatestBlockAsync(graphId);
+            Ledger.GetBlockResponse response = await _grpcClient.GetLatestBlockAsync(graphId);
             return new ApiResponse<Block>
             {
                 Success = response.Success,
@@ -169,7 +169,7 @@ public class BlockchainService
 
         try
         {
-            Blockchain.ListGraphsResponse response = await _grpcClient.ListGraphsAsync();
+            Ledger.ListGraphsResponse response = await _grpcClient.ListGraphsAsync();
             List<GraphInfo> data = response.Graphs
                 .Select(MapGraphInfo)
                 .ToList();
@@ -197,7 +197,7 @@ public class BlockchainService
 
         try
         {
-            Blockchain.VerifyGraphResponse response = await _grpcClient.VerifyGraphAsync(graphId);
+            Ledger.VerifyGraphResponse response = await _grpcClient.VerifyGraphAsync(graphId);
             return new VerifyGraphResponse
             {
                 Success = response.Success,
@@ -227,7 +227,7 @@ public class BlockchainService
 
         try
         {
-            Blockchain.CrossValidateResponse response = await _grpcClient.CrossValidateGraphsAsync();
+            Ledger.CrossValidateResponse response = await _grpcClient.CrossValidateGraphsAsync();
             return new CrossValidateResponse
             {
                 Success = response.Success,
@@ -259,7 +259,7 @@ public class BlockchainService
 
         try
         {
-            Blockchain.GetBlockRangeResponse response = await _grpcClient.GetBlockRangeAsync(graphId, startHeight, endHeight);
+            Ledger.GetBlockRangeResponse response = await _grpcClient.GetBlockRangeAsync(graphId, startHeight, endHeight);
             List<Block> blocks = response.Blocks.Select(MapBlock).ToList();
 
             return new ApiResponse<List<Block>>
@@ -345,10 +345,10 @@ public class BlockchainService
                 };
             }
 
-            Blockchain.GetBlockRangeResponse response = await _grpcClient.GetBlockRangeAsync(graphId, 1, totalBlocks);
+            Ledger.GetBlockRangeResponse response = await _grpcClient.GetBlockRangeAsync(graphId, 1, totalBlocks);
             List<Contact> contacts = new List<Contact>();
 
-            foreach (Blockchain.Block block in response.Blocks)
+            foreach (Ledger.Block block in response.Blocks)
             {
                 try
                 {
@@ -380,7 +380,7 @@ public class BlockchainService
 
     private async Task<GraphInfo?> FetchGraphDetailsAsync(string graphId)
     {
-        Blockchain.GetGraphInfoResponse response = await _grpcClient.GetGraphInfoAsync(graphId);
+        Ledger.GetGraphInfoResponse response = await _grpcClient.GetGraphInfoAsync(graphId);
         if (!response.Success)
         {
             return null;
@@ -398,7 +398,7 @@ public class BlockchainService
         };
     }
 
-    private static GraphInfo MapGraphInfo(Blockchain.GraphInfo info)
+    private static GraphInfo MapGraphInfo(Ledger.GraphInfo info)
     {
         return new GraphInfo
         {
@@ -412,7 +412,7 @@ public class BlockchainService
         };
     }
 
-    private static Block MapBlock(Blockchain.Block block)
+    private static Block MapBlock(Ledger.Block block)
     {
         return new Block
         {
@@ -427,28 +427,28 @@ public class BlockchainService
         };
     }
 
-    private static Blockchain.GraphType MapToGrpcGraphType(GraphType type)
+    private static Ledger.GraphType MapToGrpcGraphType(GraphType type)
     {
         return type switch
         {
-            GraphType.Transaction => Blockchain.GraphType.Transaction,
-            GraphType.Identity => Blockchain.GraphType.Identity,
-            GraphType.Asset => Blockchain.GraphType.Asset,
-            GraphType.Audit => Blockchain.GraphType.Audit,
-            GraphType.Custom => Blockchain.GraphType.Custom,
-            _ => Blockchain.GraphType.Custom
+            GraphType.Transaction => Ledger.GraphType.Transaction,
+            GraphType.Identity => Ledger.GraphType.Identity,
+            GraphType.Asset => Ledger.GraphType.Asset,
+            GraphType.Audit => Ledger.GraphType.Audit,
+            GraphType.Custom => Ledger.GraphType.Custom,
+            _ => Ledger.GraphType.Custom
         };
     }
 
-    private static GraphType MapFromGrpcGraphType(Blockchain.GraphType type)
+    private static GraphType MapFromGrpcGraphType(Ledger.GraphType type)
     {
         return type switch
         {
-            Blockchain.GraphType.Transaction => GraphType.Transaction,
-            Blockchain.GraphType.Identity => GraphType.Identity,
-            Blockchain.GraphType.Asset => GraphType.Asset,
-            Blockchain.GraphType.Audit => GraphType.Audit,
-            Blockchain.GraphType.Custom => GraphType.Custom,
+            Ledger.GraphType.Transaction => GraphType.Transaction,
+            Ledger.GraphType.Identity => GraphType.Identity,
+            Ledger.GraphType.Asset => GraphType.Asset,
+            Ledger.GraphType.Audit => GraphType.Audit,
+            Ledger.GraphType.Custom => GraphType.Custom,
             _ => GraphType.Custom
         };
     }

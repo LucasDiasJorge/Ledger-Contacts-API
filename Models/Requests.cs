@@ -1,4 +1,4 @@
-namespace Smart_Contract.Models;
+namespace LedgerContactsApi.Models;
 
 /// <summary>
 /// Request para adicionar um bloco com contato

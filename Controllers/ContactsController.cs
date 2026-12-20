@@ -1,17 +1,17 @@
 using Microsoft.AspNetCore.Mvc;
-using Smart_Contract.Models;
-using Smart_Contract.Services;
+using LedgerContactsApi.Models;
+using LedgerContactsApi.Services;
 
-namespace Smart_Contract.Controllers;
+namespace LedgerContactsApi.Controllers;
 
 [ApiController]
 [Route("api/graphs/{graphId}/contacts")]
 public class ContactsController : ControllerBase
 {
-    private readonly BlockchainService _service;
+    private readonly ContactLedgerService _service;
     private readonly ILogger<ContactsController> _logger;
 
-    public ContactsController(BlockchainService service, ILogger<ContactsController> logger)
+    public ContactsController(ContactLedgerService service, ILogger<ContactsController> logger)
     {
         _service = service;
         _logger = logger;

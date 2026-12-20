@@ -1,4 +1,4 @@
-namespace Smart_Contract.Models;
+namespace LedgerContactsApi.Models;
 
 /// <summary>
 /// Tipos de grafos suportados
@@ -13,7 +13,7 @@ public enum GraphType
 }
 
 /// <summary>
-/// Informações sobre um grafo da blockchain
+/// Informações sobre um grafo do ledger
 /// </summary>
 public class GraphInfo
 {

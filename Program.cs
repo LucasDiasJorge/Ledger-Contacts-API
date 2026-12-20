@@ -1,7 +1,7 @@
 using Microsoft.OpenApi.Models;
-using Smart_Contract.Services;
+using LedgerContactsApi.Services;
 
-namespace Smart_Contract;
+namespace LedgerContactsApi;
 
 public class Program
 {
@@ -15,8 +15,8 @@ public class Program
         builder.Logging.SetMinimumLevel(LogLevel.Information);
 
         // Registra serviços
-        builder.Services.AddSingleton<BlockchainGrpcClient>();
-        builder.Services.AddSingleton<BlockchainService>();
+        builder.Services.AddSingleton<LedgerGrpcClient>();
+        builder.Services.AddSingleton<ContactLedgerService>();
 
         // Controllers + Swagger
         builder.Services.AddControllers();
@@ -25,9 +25,9 @@ public class Program
         {
             options.SwaggerDoc("v1", new OpenApiInfo
             {
-                Title = "Blockchain Contacts API",
+                Title = "Ledger Contacts API",
                 Version = "v1",
-                Description = "REST facade for the blockchain gRPC service"
+                Description = "REST facade for the Ledger-GRPC service"
             });
         });
 
@@ -36,7 +36,7 @@ public class Program
         app.UseSwagger();
         app.UseSwaggerUI(options =>
         {
-            options.SwaggerEndpoint("/swagger/v1/swagger.json", "Blockchain Contacts API v1");
+            options.SwaggerEndpoint("/swagger/v1/swagger.json", "Ledger Contacts API v1");
             options.RoutePrefix = string.Empty;
         });
 

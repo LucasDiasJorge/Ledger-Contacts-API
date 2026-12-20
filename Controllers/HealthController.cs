@@ -1,16 +1,16 @@
 using Microsoft.AspNetCore.Mvc;
-using Smart_Contract.Services;
+using LedgerContactsApi.Services;
 
-namespace Smart_Contract.Controllers;
+namespace LedgerContactsApi.Controllers;
 
 [ApiController]
 [Route("api/grpc")]
 public class HealthController : ControllerBase
 {
-    private readonly BlockchainGrpcClient _grpcClient;
+    private readonly LedgerGrpcClient _grpcClient;
     private readonly ILogger<HealthController> _logger;
 
-    public HealthController(BlockchainGrpcClient grpcClient, ILogger<HealthController> logger)
+    public HealthController(LedgerGrpcClient grpcClient, ILogger<HealthController> logger)
     {
         _grpcClient = grpcClient;
         _logger = logger;

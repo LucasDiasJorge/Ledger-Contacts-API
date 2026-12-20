@@ -2,10 +2,10 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 
-namespace Smart_Contract.Models;
+namespace LedgerContactsApi.Models;
 
 /// <summary>
-/// Representa um bloco na blockchain de contatos
+/// Representa um bloco no ledger de contatos
 /// </summary>
 public class Block
 {

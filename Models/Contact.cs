@@ -1,4 +1,4 @@
-namespace Smart_Contract.Models;
+namespace LedgerContactsApi.Models;
 
 /// <summary>
 /// Representa um contato armazenado no bloco

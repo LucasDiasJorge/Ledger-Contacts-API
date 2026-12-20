@@ -4,7 +4,7 @@
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <RootNamespace>Smart_Contract</RootNamespace>
+    <RootNamespace>LedgerContactsApi</RootNamespace>
   </PropertyGroup>
 
   <ItemGroup>
@@ -18,7 +18,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Protobuf Include="blockchain.proto" GrpcServices="Client" />
+    <Protobuf Include="ledger.proto" GrpcServices="Client" />
   </ItemGroup>
 
 </Project>
