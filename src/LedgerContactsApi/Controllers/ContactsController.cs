@@ -18,18 +18,18 @@ public class ContactsController : ControllerBase
     }
 
     [HttpGet]
-    public async Task<ActionResult<ApiResponse<List<Contact>>>> ListContacts(string graphId)
+    public async Task<ActionResult<ApiResponse<List<Contact>>>> ListContacts(string graphId, CancellationToken cancellationToken)
     {
         _logger.LogInformation("HTTP GET /api/graphs/{GraphId}/contacts", graphId);
-        ApiResponse<List<Contact>> result = await _service.ListContactsAsync(graphId);
+        ApiResponse<List<Contact>> result = await _service.ListContactsAsync(graphId, cancellationToken);
         return result.Success ? Ok(result) : NotFound(result);
     }
 
     [HttpGet("{hash}")]
-    public async Task<ActionResult<ApiResponse<Contact>>> GetContact(string graphId, string hash)
+    public async Task<ActionResult<ApiResponse<Contact>>> GetContact(string graphId, string hash, CancellationToken cancellationToken)
     {
         _logger.LogInformation("HTTP GET /api/graphs/{GraphId}/contacts/{Hash}", graphId, hash);
-        ApiResponse<Contact> result = await _service.GetContactFromBlockAsync(graphId, hash);
+        ApiResponse<Contact> result = await _service.GetContactFromBlockAsync(graphId, hash, cancellationToken);
         return result.Success ? Ok(result) : NotFound(result);
     }
 }

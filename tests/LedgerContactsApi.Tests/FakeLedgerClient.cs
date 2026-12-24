@@ -17,8 +17,8 @@ public class FakeLedgerClient : LedgerService.LedgerServiceClient
     /// <summary>Quando definido, toda chamada lança RpcException com este status.</summary>
     public StatusCode? FailWith { get; set; }
 
-    /// <summary>Quando definido, o ledger recusa blocos com success = false, como faz se não consegue gravar.</summary>
-    public bool RejectBlocks { get; set; }
+    /// <summary>Simula disco com defeito: gravar e ler intervalo voltam com success = false, sem exceção.</summary>
+    public bool BrokenStorage { get; set; }
 
     /// <summary>Uma entrada por chamada recebida, inclusive as que falham.</summary>
     public List<(string Method, CallOptions Options)> Calls { get; } = new();
@@ -56,6 +56,10 @@ public class FakeLedgerClient : LedgerService.LedgerServiceClient
             {
                 return new CreateGraphResponse { Message = $"Graph '{request.GraphId}' already exists" };
             }
+            if (BrokenStorage)
+            {
+                return new CreateGraphResponse { Message = $"Failed to save graph: {InternalDetail}" };
+            }
 
             Seed(request.GraphId, request.GraphType, request.Description);
             return new CreateGraphResponse
@@ -73,9 +77,9 @@ public class FakeLedgerClient : LedgerService.LedgerServiceClient
             {
                 return new AddBlockResponse { Message = $"Graph '{request.GraphId}' not found" };
             }
-            if (RejectBlocks)
+            if (BrokenStorage)
             {
-                return new AddBlockResponse { Message = "Failed to persist block: disk full" };
+                return new AddBlockResponse { Message = $"Failed to persist block: {InternalDetail}" };
             }
 
             Block block = Append(request.GraphId, request.Data);
@@ -105,6 +109,11 @@ public class FakeLedgerClient : LedgerService.LedgerServiceClient
     public override AsyncUnaryCall<GetBlockRangeResponse> GetBlockRangeAsync(GetBlockRangeRequest request, CallOptions options) =>
         Reply("GetBlockRange", options, () =>
         {
+            if (BrokenStorage)
+            {
+                return new GetBlockRangeResponse();
+            }
+
             GetBlockRangeResponse response = new() { Success = true };
             response.Blocks.AddRange(BlocksOf(request.GraphId)
                 .Where(b => b.Height >= request.StartHeight && b.Height <= request.EndHeight));

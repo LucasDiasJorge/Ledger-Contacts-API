@@ -27,8 +27,12 @@ public class Program
         });
         builder.Services.AddSingleton(provider =>
             new Ledger.LedgerService.LedgerServiceClient(provider.GetRequiredService<GrpcChannel>()));
+        builder.Services.AddSingleton(TimeProvider.System);
         builder.Services.AddSingleton<LedgerGrpcClient>();
         builder.Services.AddSingleton<ContactLedgerService>();
+
+        builder.Services.AddExceptionHandler<LedgerExceptionHandler>();
+        builder.Services.AddProblemDetails();
 
         // Controllers + Swagger
         builder.Services.AddControllers();
@@ -44,6 +48,8 @@ public class Program
         });
 
         WebApplication app = builder.Build();
+
+        app.UseExceptionHandler();
 
         app.UseSwagger();
         app.UseSwaggerUI(options =>

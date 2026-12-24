@@ -1,3 +1,5 @@
+using Grpc.Core;
+
 namespace LedgerContactsApi.Services;
 
 /// <summary>
@@ -7,17 +9,19 @@ public class LedgerGrpcClient
 {
     private readonly ILogger<LedgerGrpcClient> _logger;
     private readonly Ledger.LedgerService.LedgerServiceClient _client;
+    private readonly TimeSpan _deadline;
 
-    public LedgerGrpcClient(ILogger<LedgerGrpcClient> logger, Ledger.LedgerService.LedgerServiceClient client)
+    public LedgerGrpcClient(ILogger<LedgerGrpcClient> logger, Ledger.LedgerService.LedgerServiceClient client, IConfiguration configuration)
     {
         _logger = logger;
         _client = client;
+        _deadline = TimeSpan.FromSeconds(configuration.GetValue("GrpcSettings:DeadlineSeconds", 5.0));
     }
 
     /// <summary>
     /// Cria um novo grafo no servidor do ledger
     /// </summary>
-    public async Task<Ledger.CreateGraphResponse> CreateGraphAsync(string graphId, Ledger.GraphType graphType, string description)
+    public async Task<Ledger.CreateGraphResponse> CreateGraphAsync(string graphId, Ledger.GraphType graphType, string description, CancellationToken cancellationToken)
     {
         _logger.LogInformation("gRPC: Criando grafo - GraphId={GraphId}, Type={GraphType}", graphId, graphType);
 
@@ -28,23 +32,15 @@ public class LedgerGrpcClient
             Description = description
         };
 
-        try
-        {
-            Ledger.CreateGraphResponse response = await _client.CreateGraphAsync(request);
-            _logger.LogInformation("gRPC: Grafo criado - Success={Success}, Message={Message}", response.Success, response.Message);
-            return response;
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "gRPC: Erro ao criar grafo");
-            throw;
-        }
+        Ledger.CreateGraphResponse response = await _client.CreateGraphAsync(request, Options(cancellationToken));
+        _logger.LogInformation("gRPC: Grafo criado - Success={Success}, Message={Message}", response.Success, response.Message);
+        return response;
     }
 
     /// <summary>
     /// Adiciona um novo bloco ao grafo
     /// </summary>
-    public async Task<Ledger.AddBlockResponse> AddBlockAsync(string graphId, string data, List<string>? crossReferences = null)
+    public async Task<Ledger.AddBlockResponse> AddBlockAsync(string graphId, string data, List<string> crossReferences, CancellationToken cancellationToken)
     {
         _logger.LogInformation("gRPC: Adicionando bloco - GraphId={GraphId}", graphId);
 
@@ -53,30 +49,18 @@ public class LedgerGrpcClient
             GraphId = graphId,
             Data = data
         };
+        request.CrossReferences.AddRange(crossReferences);
 
-        if (crossReferences != null)
-        {
-            request.CrossReferences.AddRange(crossReferences);
-        }
-
-        try
-        {
-            Ledger.AddBlockResponse response = await _client.AddBlockAsync(request);
-            _logger.LogInformation("gRPC: Bloco adicionado - Success={Success}, Hash={Hash}", 
-                response.Success, response.Block?.Hash ?? "N/A");
-            return response;
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "gRPC: Erro ao adicionar bloco");
-            throw;
-        }
+        Ledger.AddBlockResponse response = await _client.AddBlockAsync(request, Options(cancellationToken));
+        _logger.LogInformation("gRPC: Bloco adicionado - Success={Success}, Hash={Hash}", 
+            response.Success, response.Block?.Hash ?? "N/A");
+        return response;
     }
 
     /// <summary>
     /// Obtém um bloco pelo hash
     /// </summary>
-    public async Task<Ledger.GetBlockResponse> GetBlockAsync(string graphId, string hash)
+    public async Task<Ledger.GetBlockResponse> GetBlockAsync(string graphId, string hash, CancellationToken cancellationToken)
     {
         _logger.LogInformation("gRPC: Obtendo bloco - GraphId={GraphId}, Hash={Hash}", graphId, hash);
 
@@ -86,23 +70,15 @@ public class LedgerGrpcClient
             Hash = hash
         };
 
-        try
-        {
-            Ledger.GetBlockResponse response = await _client.GetBlockAsync(request);
-            _logger.LogInformation("gRPC: Bloco obtido - Success={Success}", response.Success);
-            return response;
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "gRPC: Erro ao obter bloco");
-            throw;
-        }
+        Ledger.GetBlockResponse response = await _client.GetBlockAsync(request, Options(cancellationToken));
+        _logger.LogInformation("gRPC: Bloco obtido - Success={Success}", response.Success);
+        return response;
     }
 
     /// <summary>
     /// Obtém o último bloco do grafo
     /// </summary>
-    public async Task<Ledger.GetBlockResponse> GetLatestBlockAsync(string graphId)
+    public async Task<Ledger.GetBlockResponse> GetLatestBlockAsync(string graphId, CancellationToken cancellationToken)
     {
         _logger.LogInformation("gRPC: Obtendo último bloco - GraphId={GraphId}", graphId);
 
@@ -111,24 +87,16 @@ public class LedgerGrpcClient
             GraphId = graphId
         };
 
-        try
-        {
-            Ledger.GetBlockResponse response = await _client.GetLatestBlockAsync(request);
-            _logger.LogInformation("gRPC: Último bloco obtido - Success={Success}, Hash={Hash}", 
-                response.Success, response.Block?.Hash ?? "N/A");
-            return response;
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "gRPC: Erro ao obter último bloco");
-            throw;
-        }
+        Ledger.GetBlockResponse response = await _client.GetLatestBlockAsync(request, Options(cancellationToken));
+        _logger.LogInformation("gRPC: Último bloco obtido - Success={Success}, Hash={Hash}", 
+            response.Success, response.Block?.Hash ?? "N/A");
+        return response;
     }
 
     /// <summary>
     /// Obtém informações do grafo
     /// </summary>
-    public async Task<Ledger.GetGraphInfoResponse> GetGraphInfoAsync(string graphId)
+    public async Task<Ledger.GetGraphInfoResponse> GetGraphInfoAsync(string graphId, CancellationToken cancellationToken)
     {
         _logger.LogInformation("gRPC: Obtendo info do grafo - GraphId={GraphId}", graphId);
 
@@ -137,46 +105,30 @@ public class LedgerGrpcClient
             GraphId = graphId
         };
 
-        try
-        {
-            Ledger.GetGraphInfoResponse response = await _client.GetGraphInfoAsync(request);
-            _logger.LogInformation("gRPC: Info do grafo obtida - Success={Success}, TotalBlocks={TotalBlocks}", 
-                response.Success, response.TotalBlocks);
-            return response;
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "gRPC: Erro ao obter info do grafo");
-            throw;
-        }
+        Ledger.GetGraphInfoResponse response = await _client.GetGraphInfoAsync(request, Options(cancellationToken));
+        _logger.LogInformation("gRPC: Info do grafo obtida - Success={Success}, TotalBlocks={TotalBlocks}", 
+            response.Success, response.TotalBlocks);
+        return response;
     }
 
     /// <summary>
     /// Lista todos os grafos
     /// </summary>
-    public async Task<Ledger.ListGraphsResponse> ListGraphsAsync()
+    public async Task<Ledger.ListGraphsResponse> ListGraphsAsync(CancellationToken cancellationToken)
     {
         _logger.LogInformation("gRPC: Listando grafos");
 
         Ledger.ListGraphsRequest request = new Ledger.ListGraphsRequest();
 
-        try
-        {
-            Ledger.ListGraphsResponse response = await _client.ListGraphsAsync(request);
-            _logger.LogInformation("gRPC: Grafos listados - Total={Total}", response.Graphs.Count);
-            return response;
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "gRPC: Erro ao listar grafos");
-            throw;
-        }
+        Ledger.ListGraphsResponse response = await _client.ListGraphsAsync(request, Options(cancellationToken));
+        _logger.LogInformation("gRPC: Grafos listados - Total={Total}", response.Graphs.Count);
+        return response;
     }
 
     /// <summary>
     /// Verifica a integridade do grafo
     /// </summary>
-    public async Task<Ledger.VerifyGraphResponse> VerifyGraphAsync(string graphId)
+    public async Task<Ledger.VerifyGraphResponse> VerifyGraphAsync(string graphId, CancellationToken cancellationToken)
     {
         _logger.LogInformation("gRPC: Verificando grafo - GraphId={GraphId}", graphId);
 
@@ -185,45 +137,29 @@ public class LedgerGrpcClient
             GraphId = graphId
         };
 
-        try
-        {
-            Ledger.VerifyGraphResponse response = await _client.VerifyGraphAsync(request);
-            _logger.LogInformation("gRPC: Verificação concluída - IsValid={IsValid}", response.IsValid);
-            return response;
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "gRPC: Erro ao verificar grafo");
-            throw;
-        }
+        Ledger.VerifyGraphResponse response = await _client.VerifyGraphAsync(request, Options(cancellationToken));
+        _logger.LogInformation("gRPC: Verificação concluída - IsValid={IsValid}", response.IsValid);
+        return response;
     }
 
     /// <summary>
     /// Valida todos os grafos
     /// </summary>
-    public async Task<Ledger.CrossValidateResponse> CrossValidateGraphsAsync()
+    public async Task<Ledger.CrossValidateResponse> CrossValidateGraphsAsync(CancellationToken cancellationToken)
     {
         _logger.LogInformation("gRPC: Validando todos os grafos");
 
         Ledger.CrossValidateRequest request = new Ledger.CrossValidateRequest();
 
-        try
-        {
-            Ledger.CrossValidateResponse response = await _client.CrossValidateGraphsAsync(request);
-            _logger.LogInformation("gRPC: Validação cruzada concluída - AllValid={AllValid}", response.AllValid);
-            return response;
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "gRPC: Erro na validação cruzada");
-            throw;
-        }
+        Ledger.CrossValidateResponse response = await _client.CrossValidateGraphsAsync(request, Options(cancellationToken));
+        _logger.LogInformation("gRPC: Validação cruzada concluída - AllValid={AllValid}", response.AllValid);
+        return response;
     }
 
     /// <summary>
     /// Obtém blocos por range de altura
     /// </summary>
-    public async Task<Ledger.GetBlockRangeResponse> GetBlockRangeAsync(string graphId, ulong startHeight, ulong endHeight)
+    public async Task<Ledger.GetBlockRangeResponse> GetBlockRangeAsync(string graphId, ulong startHeight, ulong endHeight, CancellationToken cancellationToken)
     {
         _logger.LogInformation("gRPC: Obtendo blocos por range - GraphId={GraphId}, Start={Start}, End={End}", 
             graphId, startHeight, endHeight);
@@ -235,36 +171,17 @@ public class LedgerGrpcClient
             EndHeight = endHeight
         };
 
-        try
+        Ledger.GetBlockRangeResponse response = await _client.GetBlockRangeAsync(request, Options(cancellationToken));
+        if (!response.Success)
         {
-            Ledger.GetBlockRangeResponse response = await _client.GetBlockRangeAsync(request);
-            _logger.LogInformation("gRPC: Blocos obtidos - Total={Total}", response.Blocks.Count);
-            return response;
+            // Aqui success = false é sempre erro interno do ledger: altura ou grafo inexistente volta como sucesso
+            throw new RpcException(new Status(StatusCode.Internal, "GetBlockRange devolveu success = false"));
         }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "gRPC: Erro ao obter blocos por range");
-            throw;
-        }
+
+        _logger.LogInformation("gRPC: Blocos obtidos - Total={Total}", response.Blocks.Count);
+        return response;
     }
 
-    /// <summary>
-    /// Verifica se o servidor está acessível
-    /// </summary>
-    public async Task<bool> IsServerAvailableAsync()
-    {
-        _logger.LogInformation("gRPC: Verificando disponibilidade do servidor");
-
-        try
-        {
-            await ListGraphsAsync();
-            _logger.LogInformation("gRPC: Servidor disponível");
-            return true;
-        }
-        catch (Exception ex)
-        {
-            _logger.LogWarning(ex, "gRPC: Servidor indisponível");
-            return false;
-        }
-    }
+    private CallOptions Options(CancellationToken cancellationToken) =>
+        new(deadline: DateTime.UtcNow.Add(_deadline), cancellationToken: cancellationToken);
 }
