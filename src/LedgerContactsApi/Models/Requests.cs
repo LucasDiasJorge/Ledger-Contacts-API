@@ -19,13 +19,3 @@ public class CreateGraphRequest
     public GraphType GraphType { get; set; }
     public string Description { get; set; } = string.Empty;
 }
-
-/// <summary>
-/// Request para obter blocos por range
-/// </summary>
-public class GetBlockRangeRequest
-{
-    public string GraphId { get; set; } = string.Empty;
-    public ulong StartHeight { get; set; }
-    public ulong EndHeight { get; set; }
-}

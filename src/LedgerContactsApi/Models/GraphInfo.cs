@@ -22,6 +22,10 @@ public class GraphInfo
     public ulong TotalBlocks { get; set; }
     public string Description { get; set; } = string.Empty;
     public string LatestHash { get; set; } = string.Empty;
-    public long CreatedAt { get; set; }
-    public bool IsValid { get; set; }
+
+    /// <summary>Nulo na listagem: o ledger só informa a data ao consultar um grafo</summary>
+    public long? CreatedAt { get; set; }
+
+    /// <summary>Nulo na listagem: nada foi verificado</summary>
+    public bool? IsValid { get; set; }
 }

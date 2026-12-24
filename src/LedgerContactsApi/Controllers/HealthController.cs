@@ -17,10 +17,11 @@ public class HealthController : ControllerBase
     }
 
     [HttpGet("health")]
-    public async Task<IActionResult> GetHealthAsync()
+    public async Task<IActionResult> GetHealthAsync(CancellationToken cancellationToken)
     {
         _logger.LogInformation("HTTP GET /api/grpc/health");
-        bool isAvailable = await _grpcClient.IsServerAvailableAsync();
-        return Ok(new { success = isAvailable });
+        // Se o ledger não responder, o LedgerExceptionHandler devolve o status de erro
+        await _grpcClient.ListGraphsAsync(cancellationToken);
+        return Ok(new { success = true });
     }
 }
