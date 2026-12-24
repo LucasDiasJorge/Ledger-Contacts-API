@@ -99,3 +99,7 @@ dotnet run
 - Adicionar autenticação/SSL para calls gRPC em produção.
 
 ---
+
+## Licença
+
+[MIT](LICENSE).
