@@ -1,32 +1,17 @@
-using Grpc.Net.Client;
-using Ledger;
-
 namespace LedgerContactsApi.Services;
 
 /// <summary>
 /// Cliente gRPC para comunicação com o serviço Ledger-GRPC externo
 /// </summary>
-public class LedgerGrpcClient : IDisposable
+public class LedgerGrpcClient
 {
     private readonly ILogger<LedgerGrpcClient> _logger;
-    private readonly GrpcChannel _channel;
     private readonly Ledger.LedgerService.LedgerServiceClient _client;
-    private readonly string _serverAddress;
 
-    public LedgerGrpcClient(ILogger<LedgerGrpcClient> logger, IConfiguration configuration)
+    public LedgerGrpcClient(ILogger<LedgerGrpcClient> logger, Ledger.LedgerService.LedgerServiceClient client)
     {
         _logger = logger;
-        // "BlockchainServerAddress" é a chave anterior à renomeação para Ledger-Contacts-API; continua aceita
-        _serverAddress = configuration.GetValue<string>("GrpcSettings:LedgerServerAddress")
-            ?? configuration.GetValue<string>("GrpcSettings:BlockchainServerAddress")
-            ?? "http://localhost:50051";
-        
-        _logger.LogInformation("Inicializando cliente gRPC para: {ServerAddress}", _serverAddress);
-        
-        _channel = GrpcChannel.ForAddress(_serverAddress);
-        _client = new Ledger.LedgerService.LedgerServiceClient(_channel);
-        
-        _logger.LogInformation("Cliente gRPC inicializado com sucesso");
+        _client = client;
     }
 
     /// <summary>
@@ -281,11 +266,5 @@ public class LedgerGrpcClient : IDisposable
             _logger.LogWarning(ex, "gRPC: Servidor indisponível");
             return false;
         }
-    }
-
-    public void Dispose()
-    {
-        _logger.LogInformation("gRPC: Encerrando conexão com o servidor");
-        _channel.Dispose();
     }
 }

@@ -1,3 +1,4 @@
+using Grpc.Net.Client;
 using Microsoft.OpenApi.Models;
 using LedgerContactsApi.Services;
 
@@ -15,6 +16,17 @@ public class Program
         builder.Logging.SetMinimumLevel(LogLevel.Information);
 
         // Registra serviços
+        builder.Services.AddSingleton(provider =>
+        {
+            IConfiguration configuration = provider.GetRequiredService<IConfiguration>();
+            // "BlockchainServerAddress" é a chave anterior à renomeação para Ledger-Contacts-API; continua aceita
+            string address = configuration.GetValue<string>("GrpcSettings:LedgerServerAddress")
+                ?? configuration.GetValue<string>("GrpcSettings:BlockchainServerAddress")
+                ?? "http://localhost:50051";
+            return GrpcChannel.ForAddress(address);
+        });
+        builder.Services.AddSingleton(provider =>
+            new Ledger.LedgerService.LedgerServiceClient(provider.GetRequiredService<GrpcChannel>()));
         builder.Services.AddSingleton<LedgerGrpcClient>();
         builder.Services.AddSingleton<ContactLedgerService>();
 
