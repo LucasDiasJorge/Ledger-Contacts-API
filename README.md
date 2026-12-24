@@ -87,3 +87,7 @@ Depois de um 504 em um `POST`, consulte antes de repetir: o ledger pode ter grav
 - **Sem TLS** entre a API e o ledger.
 - **O `verify` confere a cadeia que o ledger carregou ao iniciar.** Uma alteração feita direto no disco só aparece depois que ele reinicia, e quem reescrever a cadeia inteira não é detectado.
 - **O ledger não apaga dados.** Contato é dado pessoal, e isso conflita com o direito de exclusão da LGPD. **Não use com dados reais.**
+
+## Licença
+
+[MIT](LICENSE).
